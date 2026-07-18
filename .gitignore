@@ -26,3 +26,5 @@ dist-ssr
 # omc
 .omc/
 README.dev.md
+
+.env

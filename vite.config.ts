@@ -9,12 +9,11 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      // 브라우저의 /api/* 요청을 백엔드로 전달하면서 /api 프리픽스는 제거
-      // 예) /api/health  ->  localhost:8080/health  (같은 출처처럼 보여 CORS 없음)
+      // 브라우저의 /api/* 요청을 백엔드로 그대로 전달한다 (백엔드 라우트 자체가 /api 프리픽스를 씀).
+      // 예) /api/auth/login  ->  localhost:8080/api/auth/login  (같은 출처처럼 보여 CORS 없음)
       '/api': {
         target: proxyTarget,
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },
   },

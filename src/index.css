@@ -1,111 +1,1159 @@
+/* ============================================================
+   Synapse 디자인 시스템 — sample.html 기반 전역 스타일
+   프로젝트 목록 / 회의록 목록 / 안건별 회의록 3개 페이지 공통.
+   ============================================================ */
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --page: #EEF1FA;
+  --card: #FFFFFF;
+  --card-border: #E5E9F4;
+  --ink: #171A2B;
+  --ink-soft: #5B6072;
+  --ink-faint: #9599AC;
+  --blue: #3159D6;
+  --blue-chip-bg: #E4EBFC;
+  --blue-chip-text: #3159D6;
+  --green-chip-bg: #DFF4E7;
+  --green-chip-text: #1B9455;
+  --orange: #E08A3E;
+  --orange-bg: #FBF1E4;
+  --grey-chip-bg: #F0F1F6;
+  --grey-chip-text: #5B6072;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+* { box-sizing: border-box; }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
+html, body { margin: 0; }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
-  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+a { color: inherit; text-decoration: none; }
+
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+.page {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 56px 24px 80px;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
+/* ---------- chips (공통) ---------- */
+.chip {
   display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 100px;
+  background: var(--blue-chip-bg);
+  color: var(--blue-chip-text);
+}
+.chip.grey {
+  background: var(--grey-chip-bg);
+  color: var(--grey-chip-text);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  border: 1px solid var(--card-border);
+}
+.chip.green { background: var(--green-chip-bg); color: var(--green-chip-text); }
+.chip.orange { background: var(--orange-bg); color: var(--orange); }
+
+/* ---------- 상단 헤더 / 브레드크럼 ---------- */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  letter-spacing: .04em;
+  margin-bottom: 16px;
+}
+.eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.crumbs a { color: var(--blue); }
+.crumbs a:hover { text-decoration: underline; }
+.crumbs .sep { color: var(--ink-faint); }
+
+h1.title {
+  font-size: clamp(26px, 3.6vw, 34px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  max-width: 680px;
+}
+.lede {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  max-width: 620px;
+}
+.lede b { color: var(--ink); font-weight: 600; }
+
+header.page-head { padding: 0 8px 32px; }
+
+/* ---------- 카드 (공통) ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(23,26,43,.03), 0 10px 28px rgba(23,26,43,.05);
+  padding: 30px 32px 34px;
+  margin-bottom: 22px;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* ============================================================
+   프로젝트 목록 페이지
+   ============================================================ */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+.project-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(23,26,43,.03), 0 8px 22px rgba(23,26,43,.04);
+  padding: 24px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.project-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 2px 4px rgba(23,26,43,.05), 0 16px 34px rgba(23,26,43,.09);
+  border-color: #D3DBF0;
+}
+.project-card h3 {
+  margin: 6px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.project-card .desc {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  flex: 1;
+}
+.project-card .foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
+}
+.project-card .foot .count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.project-card .foot .date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--ink-faint);
+}
+
+/* ============================================================
+   회의록 목록 페이지
+   ============================================================ */
+.meeting-list { display: flex; flex-direction: column; gap: 14px; }
+.meeting-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(23,26,43,.03), 0 8px 20px rgba(23,26,43,.04);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.meeting-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(23,26,43,.05), 0 14px 30px rgba(23,26,43,.08);
+  border-color: #D3DBF0;
+}
+.meeting-card .mc-main { flex: 1; min-width: 0; }
+.meeting-card .mc-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.meeting-card .mc-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.meeting-card h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.meeting-card .mc-sub {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meeting-card .mc-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+.meeting-card .mc-side .agenda-n {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.meeting-card .mc-side .agenda-l { font-size: 11px; color: var(--ink-faint); }
+.meeting-card .arrow { color: var(--ink-faint); flex-shrink: 0; }
+
+.empty-note {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 22px;
+  text-align: center;
+}
+
+/* ---------- md 업로드 바 ---------- */
+.upload-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+  padding: 14px 18px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(23,26,43,.03), 0 8px 20px rgba(23,26,43,.04);
+}
+.upload-pick {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--page);
+  border: 1px solid var(--card-border);
+  border-radius: 100px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease;
+}
+.upload-pick:hover { color: var(--blue); border-color: #D3DBF0; }
+.upload-file { font-size: 12.5px; color: var(--ink-faint); flex: 1; min-width: 120px; }
+.upload-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--blue);
+  border: none;
+  border-radius: 100px;
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: background .15s ease, opacity .15s ease;
+}
+.upload-btn:hover { background: #2749BE; }
+.upload-btn:disabled { opacity: .5; cursor: default; }
+.upload-status { font-size: 12px; font-weight: 600; flex-basis: 100%; }
+.upload-status.err { color: #C0392B; }
+.upload-status.ok { color: var(--green-chip-text); }
+
+/* ---------- 회의록 목록 상단 툴바 (검색 자리 + 새 회의록 버튼) ---------- */
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.search-box {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 100px;
+  box-shadow: 0 1px 2px rgba(23,26,43,.03), 0 8px 20px rgba(23,26,43,.04);
+  color: var(--ink-faint);
+}
+.search-box svg { flex-shrink: 0; }
+.search-input {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.search-input::placeholder { color: var(--ink-faint); }
+.search-input:disabled { cursor: not-allowed; }
+.new-meeting-btn {
+  flex-shrink: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--blue);
+  border: none;
+  border-radius: 100px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: background .15s ease;
+  white-space: nowrap;
+}
+.new-meeting-btn:hover { background: #2749BE; }
+
+/* ---------- 업로드 모달 ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 26, 43, .38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 100;
+}
+.modal-dialog {
+  width: 100%;
+  max-width: 480px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(23,26,43,.18);
+  padding: 24px 24px 26px;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.modal-head h2 { font-size: 17px; font-weight: 700; margin: 0; color: var(--ink); }
+.modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background .12s ease, color .12s ease;
+}
+.modal-close:hover { background: var(--page); color: var(--ink); }
+.modal-dialog .upload-bar {
+  margin-bottom: 0;
+  box-shadow: none;
+  border-radius: 12px;
+  background: var(--page);
+}
+
+/* ============================================================
+   회의록 상세 (안건별 정리) — sample.html 구조
+   ============================================================ */
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.card-head .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--blue);
+  line-height: 1.15;
+}
+.card-head h2 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 6px 0 0;
+  color: var(--ink);
+}
+
+hr.div {
+  border: none;
+  border-top: 1px solid var(--card-border);
+  margin: 0 0 24px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 32px;
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-right: 1px solid var(--card-border);
+  padding-right: 24px;
+}
+.meta-field .flabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+.meta-field .fval {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.meta-field .fval.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  color: var(--blue);
+}
+
+.content-col { display: flex; flex-direction: column; gap: 22px; }
+.cblock .clabel { margin-bottom: 10px; }
+.cblock p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+.cblock ul { margin: 0; padding-left: 0; list-style: none; }
+.cblock ul li {
+  position: relative;
+  padding-left: 15px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.cblock ul li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 8px;
+  width: 4.5px; height: 4.5px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.cblock.decision ul li::before { background: var(--green-chip-text); }
+
+.flag-box {
+  border-left: 2.5px solid var(--orange);
+  background: var(--orange-bg);
+  border-radius: 0 12px 12px 0;
+  padding: 14px 18px;
+}
+.flag-box ul li::before { background: var(--orange); }
+
+/* flow diagram */
+.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 6px 0 4px;
+  flex-wrap: wrap;
+}
+.flow-node {
+  background: var(--page);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  min-width: 130px;
+  flex: 1;
+}
+.flow-node .fn-title { font-weight: 700; font-size: 13px; color: var(--ink); }
+.flow-node .fn-sub { color: var(--ink-soft); font-size: 11.5px; margin-top: 2px; }
+.flow-node.locked { border-color: var(--orange); background: var(--orange-bg); }
+.flow-node.locked .fn-title { color: var(--orange); }
+.flow-arrow {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  color: var(--ink-faint); min-width: 88px; text-align: center;
+}
+.flow-arrow svg { margin-bottom: 5px; color: var(--ink-faint); }
+
+.ts-inline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  margin-top: 4px;
+  display: block;
+}
+
+/* action item rows */
+.ai-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--card-border);
+}
+.ai-row:last-child { border-bottom: none; }
+.ai-text { flex: 1; font-size: 14px; line-height: 1.65; color: var(--ink); }
+.ai-text .ai-title { font-weight: 700; margin-bottom: 3px; }
+.ai-text .ai-desc { color: var(--ink-soft); }
+.ai-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.ai-side .mono { font-size: 12px; color: var(--blue); }
+.ai-side .due { font-size: 11.5px; color: var(--ink-faint); }
+
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; }
+.footer-grid ul { margin: 0; padding-left: 0; list-style: none; }
+.footer-grid ul li {
+  position: relative; padding-left: 15px; font-size: 13.5px; line-height: 1.7;
+  color: var(--ink-soft); margin-bottom: 11px;
+}
+.footer-grid ul li::before {
+  content: ""; position: absolute; left: 0; top: 8px;
+  width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--ink-faint);
+}
+.nextnote {
+  font-size: 13.5px; color: var(--ink-soft); background: var(--page);
+  border-radius: 12px; padding: 14px; line-height: 1.7;
+}
+
+.endmark {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: var(--ink-faint);
+  padding: 8px 0 0;
+}
+
+/* ---------- 회의록 상세 — 안건 목차(우측 레일) ---------- */
+/* 기본(좁은 화면): 목차 숨김, 본문은 기존 단일 칼럼(.page 의 max-width 920px) 그대로. */
+.agenda-toc { display: none; }
+
+@media (min-width: 1180px) {
+  /* 본문(920) + 간격(40) + 레일(200) 을 담을 수 있을 때만 2단 그리드로 전환. */
+  .page.page-meeting { max-width: 1160px; }
+  .meeting-layout { display: grid; grid-template-columns: 1fr 200px; gap: 40px; align-items: start; }
+  .agenda-toc {
+    display: block;
+    position: sticky;
+    top: 24px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(23,26,43,.03), 0 8px 20px rgba(23,26,43,.04);
+    padding: 18px 16px;
+  }
+}
+.agenda-toc .toc-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--ink-faint);
+  margin-bottom: 12px;
+}
+.agenda-toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.agenda-toc a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  transition: background .12s ease, color .12s ease;
+}
+.agenda-toc a:hover { background: var(--page); color: var(--blue); }
+.agenda-toc .toc-n {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+.agenda-toc a:hover .toc-n { color: var(--blue); }
+.agenda-toc .toc-t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* back link (목록으로) */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  margin-bottom: 20px;
+}
+.back-link:hover { text-decoration: underline; }
+
+/* 회의록 상세 전용: 스크롤 중에도 상단에 붙어 있는 pill 형태 (목록으로 즉시 이동). */
+.back-link.is-sticky {
+  position: sticky;
+  top: 16px;
+  z-index: 20;
+  width: fit-content;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 100px;
+  padding: 8px 16px 8px 14px;
+  box-shadow: 0 1px 2px rgba(23,26,43,.03), 0 8px 20px rgba(23,26,43,.04);
+}
+.back-link.is-sticky:hover { text-decoration: none; background: var(--page); }
+
+/* 화면이 충분히 넓을 때(사이드바 옆에 겹치지 않고 여백이 생길 때)만,
+   본문 흐름에서 완전히 빼서 사이드바 바로 옆 뷰포트 고정 위치로 옮긴다.
+   좁은 화면(<1300px)에서는 사이드바 옆 여백이 부족해 본문과 겹칠 수 있어
+   위의 본문-내 sticky pill을 그대로 쓴다. */
+@media (min-width: 1300px) {
+  .back-link.is-sticky {
+    position: fixed;
+    top: 20px;
+    left: 264px; /* 사이드바 248px + 16px 간격 */
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 10px;
+    transition: left .18s ease;
+  }
+  .back-link.is-sticky .back-link-text { display: none; }
+  .app-layout.collapsed .back-link.is-sticky { left: 80px; /* 접힌 사이드바 64px + 16px */ }
+}
+
+/* 상태 표시 */
+.state-msg {
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 14px;
+  padding: 60px 0;
+}
+
+/* ============================================================
+   회의록 상세 — 마크다운 본문(rawSummary 렌더링)
+   업로드한 .md 원문을 react-markdown 이 HTML 로 그려주고,
+   그 결과 요소들을 프로젝트 디자인 톤에 맞춰 스타일링한다.
+   ============================================================ */
+.markdown-body {
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink);
+  word-break: break-word;
+}
+.markdown-body > :first-child { margin-top: 0; }
+.markdown-body > :last-child { margin-bottom: 0; }
+
+.markdown-body h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 20px;
+  line-height: 1.4;
+}
+.markdown-body h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 34px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--card-border);
+}
+.markdown-body h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--blue);
+  margin: 26px 0 10px;
+}
+.markdown-body h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin: 20px 0 8px;
+}
+.markdown-body p { margin: 0 0 14px; }
+
+.markdown-body ul,
+.markdown-body ol { margin: 0 0 14px; padding-left: 22px; }
+.markdown-body li { margin: 4px 0; }
+.markdown-body li::marker { color: var(--ink-faint); }
+
+.markdown-body strong { font-weight: 700; color: var(--ink); }
+.markdown-body a { color: var(--blue); text-decoration: underline; }
+
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--card-border);
+  margin: 26px 0;
+}
+
+/* 인용문 — 회의록의 "실제 대화 내용" 블록에 쓰인다 */
+.markdown-body blockquote {
+  margin: 0 0 14px;
+  padding: 4px 16px;
+  border-left: 3px solid var(--blue-chip-bg);
+  background: var(--grey-chip-bg);
+  border-radius: 0 10px 10px 0;
+  color: var(--ink-soft);
+}
+.markdown-body blockquote p { margin: 8px 0; }
+
+/* 코드 */
+.markdown-body code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  background: var(--grey-chip-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.markdown-body pre {
+  background: var(--grey-chip-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px;
+  overflow-x: auto;
+  margin: 0 0 14px;
+}
+.markdown-body pre code { background: none; border: none; padding: 0; }
+
+/* GFM 표 — 액션 아이템 표 등 */
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--card-border);
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--grey-chip-bg);
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   상단 바 (로그인 후 공통) + 로그인 화면
+   ============================================================ */
+.topbar {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 18px 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--ink);
+}
+.tb-brand .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+.tb-right { display: flex; align-items: center; gap: 14px; }
+.tb-user { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.tb-logout {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 100px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease;
+}
+.tb-logout:hover { color: var(--blue); border-color: #D3DBF0; }
+
+.login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(23,26,43,.03), 0 10px 28px rgba(23,26,43,.06);
+  padding: 34px 32px 32px;
+}
+.login-title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.login-lede { font-size: 13.5px; line-height: 1.6; color: var(--ink-soft); margin: 0 0 24px; }
+.field { display: block; margin-bottom: 16px; }
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  margin-bottom: 7px;
+}
+.field-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--page);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.field-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(49,89,214,.12);
+}
+.login-error {
+  font-size: 13px;
+  color: #C0392B;
+  background: #FCEBE9;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0 0 16px;
+}
+.login-btn {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--blue);
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background .15s ease, opacity .15s ease;
+}
+.login-btn:hover { background: #2749BE; }
+.login-btn:disabled { opacity: .6; cursor: default; }
+
+/* ============================================================
+   앱 레이아웃 + 좌측 내비 사이드바 (로그인 후 공통)
+   주의: 회의록 상세의 `.sidebar`(AgendaCard 메타 컬럼)와 충돌을 피하려고
+   내비 사이드바는 전부 `.app-*` 네임스페이스를 쓴다.
+   ============================================================ */
+.app-layout { display: flex; align-items: flex-start; min-height: 100vh; }
+
+.app-main { flex: 1; min-width: 0; }
+
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 248px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-right: 1px solid var(--card-border);
+  padding: 18px 14px;
+  transition: width .18s ease, padding .18s ease;
+}
+.app-sidebar.collapsed { width: 64px; padding: 18px 8px; }
+
+/* 상단: 토글 + 제목 */
+.app-sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 14px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--card-border);
+}
+.app-sidebar.collapsed .app-sidebar-head { justify-content: center; padding: 4px 0 14px; }
+.app-sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 9px;
+  background: var(--page);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease;
+}
+.app-sidebar-toggle:hover { color: var(--blue); border-color: #D3DBF0; }
+.app-sidebar-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--ink-faint);
+}
+
+/* 새 프로젝트 추가 */
+.app-newproj { padding: 0 6px 10px; }
+.app-newproj-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px dashed var(--card-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .14s ease, border-color .14s ease;
+}
+.app-newproj-toggle:hover { color: var(--blue); border-color: #C7D4F5; }
+.app-newproj-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--page);
+  border: 1px solid var(--card-border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.app-newproj-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49,89,214,.12); }
+.app-newproj-actions { display: flex; gap: 6px; margin-top: 6px; }
+.app-newproj-add {
+  flex: 1;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--blue);
+  border: none;
+  border-radius: 8px;
+  padding: 7px;
+  cursor: pointer;
+  transition: background .15s ease, opacity .15s ease;
+}
+.app-newproj-add:hover { background: #2749BE; }
+.app-newproj-add:disabled { opacity: .5; cursor: default; }
+.app-newproj-cancel {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--page);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.app-newproj-err { font-size: 11.5px; color: #C0392B; margin: 6px 0 0; }
+
+/* 프로젝트 목록 */
+.app-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.app-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background .14s ease, color .14s ease;
+}
+.app-nav-item:hover { background: var(--grey-chip-bg); color: var(--ink); }
+.app-nav-item.active { background: var(--blue-chip-bg); color: var(--blue-chip-text); }
+.app-sidebar.collapsed .app-nav-item { justify-content: center; padding: 9px 0; }
+
+.app-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--page);
+  border: 1px solid var(--card-border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.app-nav-item.active .app-nav-icon { background: #fff; border-color: #C7D4F5; color: var(--blue); }
+.app-nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 하단: 사용자 + 로그아웃 */
+.app-sidebar-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.app-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+}
+.app-sidebar.collapsed .app-user { justify-content: center; padding: 6px 0; }
+.app-user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.app-user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-logout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .14s ease, color .14s ease;
+}
+.app-logout:hover { background: var(--grey-chip-bg); color: var(--blue); }
+.app-sidebar.collapsed .app-logout { justify-content: center; padding: 9px 0; }
+.app-logout svg { flex-shrink: 0; }
+
+/* 홈(환영) 화면 */
+.welcome { padding: 24px 8px; }
+.welcome .title { margin-top: 6px; }
+
+/* reveal 애니메이션 */
+.reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+.reveal.in { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+@media (max-width: 680px) {
+  .page { padding: 36px 16px 56px; }
+  .card { padding: 22px 18px 26px; }
+  .project-grid { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: 1fr; gap: 18px; }
+  .sidebar {
+    border-right: none; border-bottom: 1px solid var(--card-border);
+    padding-right: 0; padding-bottom: 16px;
+    flex-direction: row; flex-wrap: wrap; gap: 18px 28px;
+  }
+  .footer-grid { grid-template-columns: 1fr; }
+  .card-head .num { font-size: 28px; }
+  .meeting-card { flex-wrap: wrap; }
 }

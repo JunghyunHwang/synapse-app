@@ -1,36 +1,31 @@
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { getHealth } from './api'
-import { Memos } from './Memos'
-import './App.css'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthProvider'
+import { ProtectedRoute } from './components/ProtectedRoute'
+import { LoginPage } from './pages/LoginPage'
+import { HomePage } from './pages/HomePage'
+import { ProjectPage } from './pages/ProjectPage'
+import { MeetingPage } from './pages/MeetingPage'
 
+// 라우팅
+//  /login                                    로그인 (공개)
+//  /                                         홈(환영) · 사이드바에서 프로젝트 선택  ┐
+//  /projects/:projectId                      회의록 목록                          │ 로그인 필요
+//  /projects/:projectId/meetings/:meetingId  안건별 정리 회의록                    ┘
+//  로그인 후에는 AppLayout(좌측 사이드바)이 아래 모든 페이지를 감싼다.
 function App() {
-  // 백엔드 /health 를 호출해 프론트<->백 연결을 눈으로 확인하는 예시
-  const { data, error, isLoading } = useQuery({
-    queryKey: ['health'],
-    queryFn: getHealth,
-  })
-
-  // Part A: 가장 기본 상태(useState) 연습 — 버튼을 누르면 count 가 1씩 늘고,
-  // 상태가 바뀌면 React 가 이 컴포넌트를 다시 그려서 숫자가 갱신된다.
-  const [count, setCount] = useState(0)
-
   return (
-    <div style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
-      <h1>Synapse</h1>
-
-      <h2>Backend health check</h2>
-      {isLoading && <p>확인 중...</p>}
-      {error && <p style={{ color: 'crimson' }}>연결 실패: {String(error)}</p>}
-      {data && <p style={{ color: 'green' }}>백엔드 응답: {data}</p>}
-
-      <h2>카운터 (useState 연습)</h2>
-      <button onClick={() => setCount(count + 1)}>클릭 수: {count}</button>
-
-      <hr style={{ margin: '2rem 0' }} />
-
-      <Memos />
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/projects/:projectId" element={<ProjectPage />} />
+            <Route path="/projects/:projectId/meetings/:meetingId" element={<MeetingPage />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
 
