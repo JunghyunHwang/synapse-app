@@ -11,8 +11,8 @@
 //  sections 가 비어있으면 rawSummary(.md 원문)를 그대로 마크다운으로 보여준다.)
 // ============================================================
 
-import { fetchMeeting, fetchMeetings, fetchProjects, postProject } from '../api'
-import type { MeetingDetailDto, MeetingSectionDto, MeetingSummaryDto } from '../api'
+import { fetchMeeting, fetchMeetings, fetchMeetingSections, fetchProjects, postProject } from '../api'
+import type { MeetingDetailDto, MeetingSectionDto, MeetingSummaryDto, SectionKeywordDto } from '../api'
 
 export interface Project {
   id: string
@@ -42,6 +42,13 @@ export interface MeetingDetail extends MeetingListItem {
   sections: MeetingAgendaSection[]
 }
 
+// keyword 검색 결과 한 건 — 키워드를 포함한 안건 섹션.
+export interface MeetingSearchResult {
+  meetingTitle: string
+  content: string
+  meetingUrl: string
+}
+
 // ------------------------------------------------------------
 // 변환 헬퍼 (백엔드 DTO → 화면 타입)
 // ------------------------------------------------------------
@@ -65,6 +72,14 @@ function toSection(dto: MeetingSectionDto): MeetingAgendaSection {
     title: dto.agendaTitle,
     content: dto.content,
     timestampRange: dto.timestampRange ?? undefined,
+  }
+}
+
+function toSearchResult(dto: SectionKeywordDto): MeetingSearchResult {
+  return {
+    meetingTitle: dto.meetingTitle,
+    content: dto.content,
+    meetingUrl: dto.meetingUrl,
   }
 }
 
@@ -111,4 +126,10 @@ export async function getMeetingsByProject(projectId: string): Promise<MeetingLi
 export async function getMeeting(projectId: string, meetingId: string): Promise<MeetingDetail> {
   const dto = await fetchMeeting(projectId, meetingId)
   return toDetail(dto)
+}
+
+// 프로젝트 내 회의록 안건 섹션을 keyword 로 검색.
+export async function searchMeetingSections(projectId: string, keyword: string): Promise<MeetingSearchResult[]> {
+  const list = await fetchMeetingSections(projectId, keyword)
+  return list.map(toSearchResult)
 }

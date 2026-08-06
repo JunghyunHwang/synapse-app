@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { getProject, getMeetingsByProject, type MeetingListItem } from '../data/meetings'
+import {
+  getProject,
+  getMeetingsByProject,
+  searchMeetingSections,
+  type MeetingListItem,
+  type MeetingSearchResult,
+} from '../data/meetings'
 import { uploadMeetingFile } from '../api'
 
 // 회의록 목록 페이지 (/projects/:projectId)
@@ -10,6 +16,7 @@ export function ProjectPage() {
   const { projectId = '' } = useParams()
   const navigate = useNavigate()
   const [uploadOpen, setUploadOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   const { data: project, isLoading: loadingProject } = useQuery({
     queryKey: ['project', projectId],
@@ -45,8 +52,7 @@ export function ProjectPage() {
       </header>
 
       <div className="list-toolbar reveal in">
-        {/* 검색은 아직 구현 전 — 자리만 잡아두고 비활성 처리. */}
-        <div className="search-box">
+        <div className="search-box search-trigger" onClick={() => setSearchOpen(true)}>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden>
             <circle cx="7" cy="7" r="5.2" stroke="currentColor" strokeWidth="1.4" />
             <path d="M11 11l3.3 3.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
@@ -54,8 +60,9 @@ export function ProjectPage() {
           <input
             type="text"
             className="search-input"
-            placeholder="회의록 검색 (준비 중)"
-            disabled
+            placeholder="회의록 검색"
+            readOnly
+            onFocus={() => setSearchOpen(true)}
           />
         </div>
         <button type="button" className="new-meeting-btn" onClick={() => setUploadOpen(true)}>
@@ -77,6 +84,7 @@ export function ProjectPage() {
       </div>
 
       {uploadOpen && <UploadModal projectId={projectId} onClose={() => setUploadOpen(false)} />}
+      {searchOpen && <SearchModal projectId={projectId} onClose={() => setSearchOpen(false)} />}
     </div>
   )
 }
@@ -159,6 +167,139 @@ function MeetingUpload({ projectId, onUploaded }: { projectId: string; onUploade
       {mutation.isError && <span className="upload-status err">{String(mutation.error)}</span>}
     </div>
   )
+}
+
+// 검색 모달 — 입력창 바로 아래에서 keyword 를 포함한 안건 섹션들을 실시간으로 보여준다.
+// 결과를 클릭하면 해당 회의록의 해당 안건(#agenda-N)으로 바로 이동한다.
+function SearchModal({ projectId, onClose }: { projectId: string; onClose: () => void }) {
+  const navigate = useNavigate()
+  const [keyword, setKeyword] = useState('')
+  const [debouncedKeyword, setDebouncedKeyword] = useState('')
+
+  // 타이핑이 멎고 300ms 뒤에만 검색을 보내 매 입력마다 요청이 나가는 것을 막는다.
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedKeyword(keyword.trim()), 300)
+    return () => clearTimeout(timer)
+  }, [keyword])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [onClose])
+
+  const isSearching = debouncedKeyword.length > 0
+
+  const { data: results, isLoading, error } = useQuery({
+    queryKey: ['meeting-sections', projectId, debouncedKeyword],
+    queryFn: () => searchMeetingSections(projectId, debouncedKeyword),
+    enabled: isSearching,
+  })
+
+  const goToResult = (result: MeetingSearchResult) => {
+    // meetingUrl 은 백엔드가 "/projects/{projectId}/meetings/{meetingId}#agenda-{sortOrder}" 형태로 내려준다.
+    navigate(result.meetingUrl)
+    onClose()
+  }
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        className="modal-dialog search-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="회의록 검색"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-head">
+          <h2>회의록 검색</h2>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="닫기">
+            ×
+          </button>
+        </div>
+
+        <div className="search-box">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden>
+            <circle cx="7" cy="7" r="5.2" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M11 11l3.3 3.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+          <input
+            autoFocus
+            type="text"
+            className="search-input"
+            placeholder="검색어를 입력하세요"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+        </div>
+
+        <div className="search-modal-results">
+          {!isSearching && <p className="state-msg">검색어를 입력하면 포함된 안건을 찾아드려요.</p>}
+          {isSearching && isLoading && <p className="state-msg">검색 중...</p>}
+          {isSearching && !!error && <p className="state-msg">검색에 실패했습니다: {String(error)}</p>}
+          {isSearching && results && results.length === 0 && (
+            <div className="empty-note">‘{debouncedKeyword}’를 포함한 내용을 찾지 못했습니다.</div>
+          )}
+          {results?.map((r, i) => (
+            <SearchResultRow
+              key={`${r.meetingTitle}-${i}`}
+              result={r}
+              keyword={debouncedKeyword}
+              onSelect={() => goToResult(r)}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// 검색 결과 한 줄 — content 전체 대신, keyword 앞뒤 50자만 잘라 보여준다(길면 어디 있는지 안 보이므로).
+function SearchResultRow({
+  result,
+  keyword,
+  onSelect,
+}: {
+  result: MeetingSearchResult
+  keyword: string
+  onSelect: () => void
+}) {
+  const { before, match, after } = buildSnippet(result.content, keyword)
+  return (
+    <button type="button" className="search-result-row" onClick={onSelect}>
+      <div className="search-result-title">{result.meetingTitle}</div>
+      <p className="search-result-snippet">
+        {before}
+        <mark>{match}</mark>
+        {after}
+      </p>
+    </button>
+  )
+}
+
+const SNIPPET_CONTEXT = 50
+
+// keyword 가 등장하는 위치를 기준으로 앞뒤 SNIPPET_CONTEXT 자만 잘라낸다.
+function buildSnippet(content: string, keyword: string): { before: string; match: string; after: string } {
+  const idx = keyword ? content.toLowerCase().indexOf(keyword.toLowerCase()) : -1
+  if (idx === -1) {
+    const truncated = content.length > SNIPPET_CONTEXT * 2 ? content.slice(0, SNIPPET_CONTEXT * 2) + '…' : content
+    return { before: truncated, match: '', after: '' }
+  }
+  const start = Math.max(0, idx - SNIPPET_CONTEXT)
+  const end = Math.min(content.length, idx + keyword.length + SNIPPET_CONTEXT)
+  return {
+    before: (start > 0 ? '…' : '') + content.slice(start, idx),
+    match: content.slice(idx, idx + keyword.length),
+    after: content.slice(idx + keyword.length, end) + (end < content.length ? '…' : ''),
+  }
 }
 
 function MeetingCard({ meeting, onOpen }: { meeting: MeetingListItem; onOpen: () => void }) {

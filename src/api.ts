@@ -132,6 +132,22 @@ export async function fetchMeeting(projectId: string, meetingId: string): Promis
   return res.json()
 }
 
+// 검색 결과(SectionKeywordResponse) 한 건 — keyword 를 포함한 안건 섹션 하나.
+export interface SectionKeywordDto {
+  meetingTitle: string
+  content: string
+  meetingUrl: string
+}
+
+// 안건 섹션 키워드 검색 (GET /projects/{projectId}/meetings?keyword=...).
+export async function fetchMeetingSections(projectId: string, keyword: string): Promise<SectionKeywordDto[]> {
+  const res = await fetch(`${BASE}/projects/${projectId}/meetings?keyword=${encodeURIComponent(keyword)}`, {
+    credentials: 'include',
+  })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
+}
+
 // md 회의록 파일 업로드 (POST /projects/{projectId}/meetings, multipart/form-data).
 // 주의: Content-Type 을 직접 지정하지 않는다 — FormData 를 넘기면 브라우저가
 //       'multipart/form-data; boundary=...' 를 자동으로 붙여준다. 직접 넣으면 boundary 가 빠져 깨진다.
